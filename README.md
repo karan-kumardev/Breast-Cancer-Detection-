@@ -1,91 +1,387 @@
 # Breast Cancer Detection from Mammograms
 
-Machine Learning semester project (5th semester, IBA Sukkur).
+**Machine Learning Semester Project \| 5th Semester \| Sukkur IBA
+University**
 
-**Task:** look at a mammogram and decide whether it belongs to a **benign** (0) or **cancer** (1) case.
-Missing a cancer is the worst mistake, so besides accuracy we focus on **recall** and choose the decision cut-off to find at least 80% of cancers.
+A machine learning and deep learning project that classifies mammogram
+images into two categories: **Benign (0)** and **Cancer (1)**.
 
-**Team:** Karan Kumar (023-24-0009, group lead) and Muhammad Aman (023-24-0026)
+The primary objective is to identify cancer cases while minimizing false
+negatives. Since missing a cancer case is considered the most serious
+error, this project focuses on **Recall (Sensitivity)** alongside
+ROC-AUC and precision. Model decision thresholds are selected using the
+validation set to target approximately 80% cancer recall.
 
----
+> **Disclaimer:** This is an academic classroom project, not a
+> clinically validated medical diagnostic tool. It must not be used for
+> medical decisions.
 
-## Results
+------------------------------------------------------------------------
 
-All numbers are on the same 540 test images (patients never seen in training). Each model uses a cut-off chosen on the validation set to reach about 80% recall.
+## Project Overview
 
-| Model | Type | ROC-AUC | Recall | Precision |
-|---|---|---|---|---|
-| ResNet18 fine-tuned | Deep learning | 0.703 | 0.809 | 0.598 |
-| Random Forest | Classical ML | 0.682 | 0.798 | 0.573 |
-| SVM | Classical ML | 0.642 | 0.794 | 0.584 |
-| ResNet18 frozen | Deep learning | 0.640 | 0.831 | 0.592 |
-| Baseline (always predicts the majority class) | Baseline | 0.500 | 1.000 | 0.504 |
+Breast cancer screening plays an important role in early detection. In
+this project, we explore how machine learning and deep learning
+techniques can analyze mammogram images and distinguish between benign
+and cancer cases.
 
-**Honest summary:** the fine-tuned ResNet18 has the highest ROC-AUC, but the 95% ranges (bootstrap over patients) overlap, so the data does not show that one model is clearly better. All models are only modest. At the chosen cut-off about 1 in 5 cancers is still missed and more than half of the benign images are flagged. This is a classroom project and **not** a medical tool.
+We implement and compare four models:
+
+-   ResNet18 (Frozen Feature Extractor)
+-   ResNet18 (Fine-Tuned)
+-   Random Forest
+-   Support Vector Machine (SVM)
+
+A majority-class baseline is also included for comparison.
+
+The project additionally includes a Flask-based web application that
+allows users to upload mammogram images and view model predictions.
+
+## Team Members
+
+  Name            Student ID    Role
+  --------------- ------------- -------------
+  Karan Kumar     023-24-0009   Group Lead
+  Muhammad Aman   023-24-0026   Team Member
+
+**Institution:** Sukkur IBA University\
+**Semester:** 5th Semester
+
+------------------------------------------------------------------------
+
+## Model Performance
+
+All models were evaluated on the same **540 test images**, containing
+patients never seen during training.
+
+Each model uses a decision threshold selected on the validation set to
+target approximately 80% recall.
+
+  Model                     Type                ROC-AUC      Recall   Precision
+  ------------------------- --------------- ----------- ----------- -----------
+  ResNet18 Fine-Tuned       Deep Learning     **0.703**       0.809       0.598
+  Random Forest             Classical ML          0.682       0.798       0.573
+  SVM                       Classical ML          0.642       0.794       0.584
+  ResNet18 Frozen           Deep Learning         0.640   **0.831**       0.592
+  Majority-Class Baseline   Baseline              0.500       1.000       0.504
+
+### Results Analysis
+
+-   **Best ROC-AUC:** Fine-tuned ResNet18 achieved the highest ROC-AUC
+    of 0.703.
+-   **Highest Recall:** Frozen ResNet18 achieved a recall of 0.831.
+-   **Best Classical ML Model:** Random Forest achieved an ROC-AUC of
+    0.682.
+-   **Baseline Comparison:** The majority-class baseline demonstrates
+    why accuracy alone is insufficient for evaluating this task.
+
+### Honest Interpretation
+
+Although fine-tuned ResNet18 achieved the highest ROC-AUC, the 95%
+confidence intervals from patient-level bootstrapping overlap.
+Therefore, the results do not establish that one model is clearly
+superior to the others.
+
+All models demonstrate modest performance. At the selected thresholds,
+approximately 1 in 5 cancer cases is still missed, while more than half
+of benign images are incorrectly flagged.
+
+These findings highlight the challenges of mammogram classification and
+the importance of evaluating models beyond accuracy.
+
+------------------------------------------------------------------------
 
 ## Dataset
 
-[Mini-DDSM](https://www.kaggle.com/datasets/cheddad/miniddsm2) (JPEG-8 version), Benign and Cancer classes only: 5,400 images (2,684 benign, 2,716 cancer) from 1,350 patients. Each patient has up to 4 images (left/right breast, CC/MLO view).
+This project uses the **Mini-DDSM (JPEG-8)** dataset.
 
-- The **images are not included** in this repository (dataset licence, CC BY-ND 4.0). Download them and put the folder `MINI-DDSM-Complete-JPEG-8` in the project folder.
-- Mask and overlay files are ignored. The `Normal` folder is not used.
+  Dataset Information   Details
+  --------------------- -------------------
+  Total Images          5,400
+  Benign Images         2,684
+  Cancer Images         2,716
+  Total Patients        1,350
+  Image Format          JPEG-8
+  Classes Used          Benign and Cancer
 
-Citation: Lekamlage, C. D., Afzal, F., Westerberg, E., Cheddad, A. *Mini-DDSM: Mammography-based Automatic Age Estimation.* DMIP 2020. doi:10.1145/3441369.3441370. Based on the DDSM database (Heath et al.).
+Each patient contributes up to four mammogram images:
 
-## How we avoided leakage
+-   Left breast (CC view)
+-   Left breast (MLO view)
+-   Right breast (CC view)
+-   Right breast (MLO view)
 
-- The split is **by patient** (80% train / 10% validation / 10% test, stratified, seed 42), so images of one patient never appear in two groups.
-- The test set is used once, at the end. Cut-offs and model settings are chosen on the validation set only.
-- The deep learning and classical models are tested on exactly the same test images (checked in the code).
-- Mask files (tumour outlines drawn after diagnosis) are excluded.
+### Dataset Setup
 
-## Files
+The dataset is not included in this repository due to its licensing
+restrictions.
 
-| File | What it does |
-|---|---|
-| `deep_learning.ipynb` | Finds the images, makes the patient-level split, trains ResNet18 (frozen, then fine-tuned), evaluates on the test set, looks at the mistakes |
-| `ml_models.ipynb` | Majority-class baseline, handcrafted features, SVM, Random Forest, comparison of all models |
-| `app.py`, `templates/`, `static/` | Flask web page: upload a mammogram and see the prediction |
-| `make_demo.py` | Copies 4 sample test images (2 benign, 2 cancer) for the live demo |
-| `data_split.csv` | The train / validation / test split (shared by all notebooks) |
-| `features.npy` | The 20 handcrafted features per image (for the classical models) |
-| `resnet18_best.pt`, `resnet18_finetuned.pt` | Saved deep learning models (frozen and fine-tuned) |
-| `dl_*.csv`, `ml_*.csv`, `all_results.csv` | Results and predictions |
-| `roc_all_models.png`, `error_examples.png` | Figures |
+Download the dataset and place the extracted folder inside the project
+directory:
 
-## How to run
-
-**1. Install**
-
+``` text
+MINI-DDSM-Complete-JPEG-8/
 ```
+
+**Important:** - Only Benign and Cancer classes are used. - Normal
+images are excluded. - Mask and overlay files are excluded from training
+and evaluation.
+
+### Dataset Citation
+
+Lekamlage, C. D., Afzal, F., Westerberg, E., & Cheddad, A. (2020).
+*Mini-DDSM: Mammography-based Automatic Age Estimation.* DMIP 2020.
+
+DOI: https://doi.org/10.1145/3441369.3441370
+
+Based on the Digital Database for Screening Mammography (DDSM),
+described by Heath et al.
+
+------------------------------------------------------------------------
+
+## Preventing Data Leakage
+
+To ensure a fair evaluation, several precautions were implemented.
+
+1.  **Patient-Level Splitting:** The dataset is divided into 80%
+    training, 10% validation, and 10% testing using stratified splitting
+    with random seed 42.
+2.  **No Patient Overlap:** Images belonging to the same patient never
+    appear in different dataset splits.
+3.  **Validation-Based Threshold Selection:** Decision thresholds and
+    model settings are selected using validation data only.
+4.  **Independent Test Evaluation:** The test set is reserved for final
+    evaluation.
+5.  **Consistent Test Set:** All models are evaluated on exactly the
+    same test images.
+6.  **Mask Exclusion:** Tumour outline masks, which may contain
+    information added after diagnosis, are excluded.
+
+These steps help reduce data leakage and provide a more reliable
+comparison between models.
+
+------------------------------------------------------------------------
+
+## Project Structure
+
+``` text
+Breast-Cancer-Detection/
+│
+├── deep_learning.ipynb
+├── ml_models.ipynb
+│
+├── app.py
+├── make_demo.py
+│
+├── templates/
+├── static/
+│
+├── data_split.csv
+├── features.npy
+│
+├── resnet18_best.pt
+├── resnet18_finetuned.pt
+│
+├── dl_*.csv
+├── ml_*.csv
+├── all_results.csv
+│
+├── roc_all_models.png
+├── error_examples.png
+│
+├── requirements.txt
+└── README.md
+```
+
+### File Descriptions
+
+  -----------------------------------------------------------------------
+  File                                Description
+  ----------------------------------- -----------------------------------
+  `deep_learning.ipynb`               Dataset preparation, patient-level
+                                      splitting, ResNet18 training, and
+                                      evaluation.
+
+  `ml_models.ipynb`                   Majority-class baseline,
+                                      handcrafted features, SVM, Random
+                                      Forest, and model comparison.
+
+  `app.py`                            Flask application for uploading
+                                      mammograms and viewing predictions.
+
+  `make_demo.py`                      Creates four sample test images for
+                                      the live demonstration.
+
+  `data_split.csv`                    Shared training, validation, and
+                                      testing split.
+
+  `features.npy`                      Contains 20 handcrafted features
+                                      per image.
+
+  `resnet18_best.pt`                  Saved frozen ResNet18 model.
+
+  `resnet18_finetuned.pt`             Saved fine-tuned ResNet18 model.
+
+  `dl_*.csv`                          Deep learning predictions and
+                                      results.
+
+  `ml_*.csv`                          Classical machine learning
+                                      predictions and results.
+
+  `all_results.csv`                   Combined model evaluation results.
+
+  `roc_all_models.png`                ROC curve comparison of all models.
+
+  `error_examples.png`                Examples of incorrectly classified
+                                      images.
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## Installation and Setup
+
+### 1. Clone the Repository
+
+``` bash
+git clone https://github.com/karan-kumardev/Breast-Cancer-Detection-.git
+
+cd Breast-Cancer-Detection-
+```
+
+### 2. Install Dependencies
+
+Make sure Python is installed, then run:
+
+``` bash
 pip install -r requirements.txt
 ```
 
-**2. Data:** put `MINI-DDSM-Complete-JPEG-8` in the project folder.
+### 3. Prepare the Dataset
 
-**3. Deep learning (`deep_learning.ipynb`)**
-- Steps 1 to 3.1 run on a normal laptop: they build `data_split.csv` and `images_224.npy` (all images resized to 224 x 224, not stored in git).
-- Training (steps 3.2 onward) was done on a free Google Colab GPU (T4). Upload `data_split.csv` and `images_224.npy` to Drive first. Training takes a few minutes.
-- Step 4 evaluates the saved models on the test set.
+Download Mini-DDSM (JPEG-8) and place the extracted dataset folder
+inside the project directory:
 
-**4. Classical ML (`ml_models.ipynb`):** runs on a laptop CPU. Needs `data_split.csv`, `images_224.npy` and `dl_predictions_test.csv`.
-
-**5. Web app**
-
+``` text
+Breast-Cancer-Detection-/
+└── MINI-DDSM-Complete-JPEG-8/
 ```
-python make_demo.py     # once, creates static/demo/ with 4 sample images
+
+------------------------------------------------------------------------
+
+## Running the Project
+
+### A. Deep Learning Models
+
+Open:
+
+``` text
+deep_learning.ipynb
+```
+
+**Steps 1 to 3.1:** - Locate and load the mammogram images. - Create the
+patient-level training, validation, and testing split. - Resize images
+to 224 × 224 pixels. - Prepare the image data for ResNet18.
+
+These preprocessing steps can run on a normal laptop.
+
+**Training (Step 3.2 onward):**
+
+Model training was performed using a free Google Colab GPU (T4).
+
+1.  Upload `data_split.csv` and `images_224.npy` to Google Drive.
+2.  Open the notebook in Google Colab.
+3.  Connect to a GPU runtime.
+4.  Continue the training steps.
+
+Training takes a few minutes under the reported Colab setup.
+
+**Step 4:** Evaluate the saved models on the test set.
+
+### B. Classical Machine Learning Models
+
+Open:
+
+``` text
+ml_models.ipynb
+```
+
+This notebook implements:
+
+-   Majority-class baseline
+-   Handcrafted image feature extraction
+-   Support Vector Machine (SVM)
+-   Random Forest
+-   Performance comparison
+
+It runs on a normal laptop CPU.
+
+**Required files:** - `data_split.csv` - `images_224.npy` -
+`dl_predictions_test.csv`
+
+### C. Flask Web Application
+
+The project includes a web interface for testing mammogram images.
+
+First, generate the demonstration images:
+
+``` bash
+python make_demo.py
+```
+
+Then start the Flask application:
+
+``` bash
 python app.py
 ```
 
-Then open http://127.0.0.1:5000. The sample images are not stored in git.
+Open the following address in your browser:
+
+http://127.0.0.1:5000
+
+The `make_demo.py` script creates four sample test images (two benign
+and two cancer) in `static/demo/`. These sample images are generated
+locally and are not stored in Git.
+
+------------------------------------------------------------------------
 
 ## Limitations
 
-- Images were shrunk to 224 x 224, so fine details are lost.
-- Models may use brightness, tissue density or film labels instead of the tumour itself (seen in the error analysis, not proven).
-- Only one dataset; not tested on other scanners or hospitals.
-- The score shown in the app is not a calibrated probability.
+Despite the implementation and evaluation of multiple models, this
+project has several limitations:
 
-## AI use
+1.  **Image Resolution:** Images were resized to 224 × 224 pixels, which
+    may result in the loss of fine mammographic details.
+2.  **Potential Dataset Bias:** Models may learn patterns related to
+    brightness, tissue density, or film labels rather than tumour
+    characteristics. This possibility was observed during error analysis
+    but has not been proven.
+3.  **Limited Dataset Diversity:** The models were evaluated using only
+    one dataset and have not been tested across different scanners,
+    hospitals, or patient populations.
+4.  **Uncalibrated Scores:** The score displayed by the web application
+    is not a calibrated probability.
+5.  **Modest Performance:** The reported results show that all models
+    still make a meaningful number of classification errors.
 
-Claude (Anthropic) was used as an assistant to explain concepts and to help write and check code. We ran the code ourselves, and the results and write-up are ours.
+Further research using larger and more diverse datasets,
+higher-resolution images, and external validation would be necessary
+before considering any real-world clinical application.
+
+------------------------------------------------------------------------
+
+## AI Use Disclosure
+
+Claude (Anthropic) was used as an assistant to explain concepts and help
+write and check code. The team ran the code independently, and the
+results and project write-up are the team's own.
+
+------------------------------------------------------------------------
+
+## Acknowledgements
+
+We acknowledge the researchers who developed and made the Mini-DDSM
+dataset available for research, as well as the authors of the original
+DDSM database.
+
+**Project developed as part of the Machine Learning course at Sukkur IBA
+University.**
